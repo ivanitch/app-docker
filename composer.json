@@ -1,0 +1,9 @@
+{
+  "name": "ivanitch/app-docker",
+  "require": {
+    "php": "^8.4"
+  },
+  "require-dev": {
+    "xdebug/xdebug": "^3.3"
+  }
+}

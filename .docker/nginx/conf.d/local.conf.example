@@ -1,0 +1,63 @@
+# Nginx dev конфиг
+
+server {
+    listen 80;
+    listen [::]:80;
+
+    # Локальные домены из .env
+    # server_name site.loc admin.site.loc;
+
+    server_name  ${APP_DOMAIN_LOCAL1} ${ADMIN_DOMAIN_LOCAL};
+
+    root /app/public;
+    index index.php;
+
+    access_log /var/log/nginx/access.log;
+    error_log /var/log/nginx/error.log debug;
+
+    location / {
+        try_files $uri $uri/ /index.php?$args;
+    }
+
+    location ~ \.php$ {
+        fastcgi_pass php-fpm:9000;
+        fastcgi_index index.php;
+        fastcgi_param SCRIPT_FILENAME $document_root$fastcgi_script_name;
+        include fastcgi_params;
+        fastcgi_read_timeout 300;
+    }
+
+    location ~ /\. {
+        deny all;
+        access_log off;
+        log_not_found off;
+    }
+
+    # Логи (по желанию можно направить в stdout/stderr)
+    access_log /var/log/nginx/access.log;
+    error_log  /var/log/nginx/error.log warn;
+
+    # Без жёсткого кеширования в dev
+    sendfile on;
+    etag off;
+
+    # Блок скрытых/служебных файлов
+    location ~ /\.(?!well-known) {
+        deny all;
+    }
+    location ~* \.(git|env|ini|log|sh|sql|yml|yaml|lock)$ {
+        deny all;
+    }
+
+    # Статика без агрессивного cache
+    location ~* \.(png|jpe?g|gif|svg|webp|ico|css|js|map|woff2?|ttf|eot)$ {
+        expires off;
+        add_header Cache-Control "no-cache, no-store, must-revalidate";
+        try_files $uri =404;
+    }
+
+    # Клиентские body/timeout настройки удобные для dev
+    client_max_body_size 64m;
+    send_timeout 60s;
+    keepalive_timeout 65s;
+}

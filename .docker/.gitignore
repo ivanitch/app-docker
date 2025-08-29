@@ -1,0 +1,5 @@
+/log
+/mariadb/data
+/nginx/conf.d/local.conf
+/nginx/conf.d/prod.conf
+/nginx/ssl/
